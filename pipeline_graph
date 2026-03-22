@@ -1,0 +1,38 @@
+digraph "Code-Repair Pipeline" {
+	graph [bgcolor="#1e1e2e" fontname=Helvetica nodesep=0.6 rankdir=TB ranksep=0.9 splines=ortho]
+	node [fontname=Helvetica fontsize=12 penwidth=1.5 style=filled]
+	edge [color="#a6adc8" fontcolor="#a6adc8" fontname=Helvetica fontsize=9]
+	START [label="▶  START" fillcolor="#6c7086" fontcolor="#cdd6f4" shape=oval]
+	arjun_init [label="arjun_init
+(coordinator – phase 1)" fillcolor="#89b4fa" fontcolor="#1e1e2e" rounded=true shape=box]
+	priya_diagnose [label="priya_diagnose
+(diagnose)" fillcolor="#a6e3a1" fontcolor="#1e1e2e" rounded=true shape=box]
+	rohan_implement [label="rohan_implement
+(patch)" fillcolor="#f38ba8" fontcolor="#1e1e2e" rounded=true shape=box]
+	sneha_test [label="sneha_test
+(test)" fillcolor="#fab387" fontcolor="#1e1e2e" rounded=true shape=box]
+	vikram_review [label="vikram_review
+(review)" fillcolor="#cba6f7" fontcolor="#1e1e2e" rounded=true shape=box]
+	arjun_route [label="arjun_route
+(coordinator – route)" fillcolor="#89b4fa" fontcolor="#1e1e2e" rounded=true shape=box]
+	sandbox_run [label="sandbox_run
+(shared tool node)" fillcolor="#f9e2af" fontcolor="#1e1e2e" rounded=true shape=box]
+	END [label="⏹  END" fillcolor="#6c7086" fontcolor="#cdd6f4" shape=oval]
+	START -> arjun_init
+	arjun_init -> priya_diagnose
+	priya_diagnose -> sandbox_run [label=" sandbox_request set"]
+	priya_diagnose -> rohan_implement [label=" no sandbox"]
+	rohan_implement -> sandbox_run [label=" sandbox_request set"]
+	rohan_implement -> sneha_test [label=" no sandbox"]
+	sneha_test -> sandbox_run [label=" sandbox_request set"]
+	sneha_test -> vikram_review [label=" no sandbox"]
+	vikram_review -> sandbox_run [label=" sandbox_request set"]
+	vikram_review -> arjun_route [label=" no sandbox"]
+	sandbox_run -> priya_diagnose [label=" caller=priya" color="#45475a" fontcolor="#585b70" style=dashed]
+	sandbox_run -> rohan_implement [label=" caller=rohan" color="#45475a" fontcolor="#585b70" style=dashed]
+	sandbox_run -> sneha_test [label=" caller=sneha" color="#45475a" fontcolor="#585b70" style=dashed]
+	sandbox_run -> vikram_review [label=" caller=vikram" color="#45475a" fontcolor="#585b70" style=dashed]
+	arjun_route -> END [label=" fixed / escalated"]
+	arjun_route -> rohan_implement [label=" retry_same / retry_different" color="#f38ba8" fontcolor="#f38ba8" style=dashed]
+	arjun_route -> priya_diagnose [label=" rediagnose" color="#a6e3a1" fontcolor="#a6e3a1" style=dashed]
+}
