@@ -33,9 +33,9 @@ from dotenv import load_dotenv
 
 load_dotenv()  # must happen before any module that reads env vars is imported
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 from typing import Optional
 
@@ -47,11 +47,29 @@ from state import PipelineState
 # App
 # ---------------------------------------------------------------------------
 
+_ALLOWED_ORIGINS: set[str] = {
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+}
+
 app = FastAPI(title="Code Repair Pipeline", version="1.0.0")
+
+
+@app.middleware("http")
+async def enforce_origin(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if not origin or origin not in _ALLOWED_ORIGINS:
+        return JSONResponse(
+            status_code=403,
+            content={"detail": "Forbidden: origin not allowed."},
+        )
+    return await call_next(request)
+
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=list(_ALLOWED_ORIGINS),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
